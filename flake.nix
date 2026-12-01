@@ -40,6 +40,8 @@
             nativeBuildInputs = [
               zig
               zls
+              pkgs.odin
+              pkgs.ols
               pkgs.pkg-config
             ];
 

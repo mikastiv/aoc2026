@@ -1,14 +1,16 @@
 const std = @import("std");
 const input = @embedFile("input");
 
-const Pair = struct {
+const count = 3;
+
+const Entry = struct {
     key: []const u8,
     value: u32,
 };
 
-fn update(idx: usize, bests: *[3]Pair, key: []const u8, value: u32, order: std.math.Order) void {
-    for (bests[0..idx]) |best| {
-        if (std.mem.eql(u8, key, best.key)) {
+fn update(idx: usize, bests: *[count]Entry, key: []const u8, value: u32, order: std.math.Order) void {
+    for (bests[0..idx]) |entry| {
+        if (std.mem.eql(u8, key, entry.key)) {
             return;
         }
     }
@@ -21,14 +23,12 @@ fn update(idx: usize, bests: *[3]Pair, key: []const u8, value: u32, order: std.m
 }
 
 pub fn main(init: std.process.Init) !void {
-    const allocator = init.arena.allocator();
-
-    var set: std.StringHashMap(u32) = .init(allocator);
-    try set.ensureTotalCapacity(1000);
+    var map: std.StringHashMap(u32) = .init(init.arena.allocator());
+    try map.ensureTotalCapacity(1000);
 
     var it = std.mem.tokenizeScalar(u8, input, '\n');
     while (it.next()) |line| {
-        const entry = try set.getOrPut(line);
+        const entry = try map.getOrPut(line);
         if (entry.found_existing) {
             entry.value_ptr.* += 1;
         } else {
@@ -36,12 +36,11 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
-    const count = 3;
-    var mosts: [count]Pair = @splat(.{ .key = "", .value = 0 });
-    var leasts: [count]Pair = @splat(.{ .key = "", .value = std.math.maxInt(u32) });
+    var mosts: [count]Entry = @splat(.{ .key = "", .value = 0 });
+    var leasts: [count]Entry = @splat(.{ .key = "", .value = std.math.maxInt(u32) });
     for (0..count) |i| {
-        var set_it = set.iterator();
-        while (set_it.next()) |entry| {
+        var map_it = map.iterator();
+        while (map_it.next()) |entry| {
             update(i, &mosts, entry.key_ptr.*, entry.value_ptr.*, .gt);
             update(i, &leasts, entry.key_ptr.*, entry.value_ptr.*, .lt);
         }
