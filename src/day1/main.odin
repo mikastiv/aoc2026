@@ -29,7 +29,7 @@ update :: proc(idx: int, bests: ^[COUNT]Entry, key: string, value: int, order: s
 main :: proc() {
 	input := string(#load("../../input/day1"))
 
-	m := make(map[string]int)
+	m: map[string]int
 	for line in strings.split_lines_iterator(&input) {
 		m[line] += 1
 	}

@@ -8,6 +8,8 @@ pub fn build(b: *std.Build) !void {
     const src_dir = "src";
     const input_dir = "input";
 
+    b.dependOnDirectoryContents(b.path(src_dir));
+
     const dir = try std.Io.Dir.cwd().openDir(io, src_dir, .{ .iterate = true });
     defer dir.close(io);
 

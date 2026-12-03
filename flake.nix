@@ -1,5 +1,5 @@
 {
-  description = "zig flake";
+  description = "A Zig project";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -9,11 +9,7 @@
   };
 
   outputs =
-    inputs@{
-      self,
-      flake-parts,
-      ...
-    }:
+    inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"
@@ -21,31 +17,23 @@
       ];
 
       perSystem =
-        {
-          pkgs,
-          system,
-          inputs',
-          ...
-        }:
-
+        { pkgs, inputs', ... }:
         let
-          zig = pkgs.zig_0_17;
-          zigPkgs = inputs'.zig-flake.packages.zig_0_17_1;
-          zls = zigPkgs.zls;
+          zig = inputs'.zig-flake.packages.zig_0_17_1;
           runtimeLibs = [ ];
         in
         {
           devShells.default = pkgs.mkShell {
             buildInputs = runtimeLibs;
-            nativeBuildInputs = [
+            packages = [
               zig
-              zls
               pkgs.odin
               pkgs.ols
               pkgs.pkg-config
-            ];
+            ]
+            ++ pkgs.lib.optional (zig ? zls) zig.zls;
 
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (runtimeLibs);
+            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath runtimeLibs;
           };
         };
     };
