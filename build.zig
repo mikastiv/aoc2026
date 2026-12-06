@@ -31,6 +31,7 @@ pub fn build(b: *std.Build) !void {
                         .root_source_file = b.path(code_path),
                         .target = target,
                         .optimize = optimize,
+                        .strip = false,
                     }),
                 });
                 exe.root_module.addAnonymousImport("input", .{ .root_source_file = b.path(input_path) });
