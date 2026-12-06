@@ -12,20 +12,6 @@ Entry :: struct {
 	value: int,
 }
 
-update :: proc(idx: int, bests: ^[COUNT]Entry, key: string, value: int, order: slice.Ordering) {
-	for entry in bests {
-		if key == entry.key {
-			return
-		}
-	}
-
-	if bests[idx].key != key {
-		if slice.cmp(value, bests[idx].value) == order {
-			bests[idx] = Entry{key, value}
-		}
-	}
-}
-
 main :: proc() {
 	input := string(#load("../../input/day1"))
 
@@ -34,20 +20,27 @@ main :: proc() {
 		m[line] += 1
 	}
 
-	mosts: [COUNT]Entry
-	leasts: [COUNT]Entry = Entry{"", max(int)}
-	for i in 0 ..< COUNT {
-		for key, value in m {
-			update(i, &mosts, key, value, .Greater)
-			update(i, &leasts, key, value, .Less)
-		}
+	entries: [dynamic]Entry
+
+	for key, value in m {
+		append(&entries, Entry{key, value})
 	}
 
+	slice.sort_by(entries[:], proc(a, b: Entry) -> bool {
+		return a.value > b.value
+	})
+
+	mosts := entries[:COUNT]
+	leasts := entries[len(entries) - COUNT:]
+
 	part1 := 1
+	for entry in mosts {
+		part1 *= strconv.parse_int(entry.key) or_else panic("parse")
+	}
+
 	part2 := 1
-	for i in 0 ..< COUNT {
-		part1 *= strconv.parse_int(mosts[i].key) or_else panic("failed to parse")
-		part2 *= strconv.parse_int(leasts[i].key) or_else panic("failed to parse")
+	for entry in leasts {
+		part2 *= strconv.parse_int(entry.key) or_else panic("parse")
 	}
 
 	fmt.println("part 1:", part1)
